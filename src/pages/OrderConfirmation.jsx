@@ -6,19 +6,21 @@ import { useCart } from '../hooks/useCart'
 import { formatCurrency } from '../utils/formatCurrency'
 
 export default function OrderConfirmation() {
-  const [order, setOrder] = useState(null)
+  const [order] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('dashora-last-order')
+      return saved ? JSON.parse(saved) : null
+    } catch {
+      return null
+    }
+  })
   const { clearCart } = useCart()
   const navigate = useNavigate()
 
   useEffect(() => {
-    const saved = sessionStorage.getItem('dashora-last-order')
-    if (!saved) {
-      navigate('/')
-      return
-    }
-    setOrder(JSON.parse(saved))
-    clearCart()
-  }, [clearCart, navigate])
+    if (!order) navigate('/')
+    else clearCart()
+  }, [clearCart, navigate, order])
 
   if (!order) return null
 

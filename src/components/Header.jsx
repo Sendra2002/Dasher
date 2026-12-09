@@ -1,11 +1,13 @@
 import { ChevronDown, MapPin, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../hooks/useCart'
+import { useAuth } from '../hooks/useAuth'
 import { calculateCart } from '../utils/cartUtils'
 import Logo from './Logo'
 
 export default function Header({ search, setSearch }) {
   const { cart, setIsCartOpen } = useCart()
+  const { user } = useAuth()
   const { itemCount } = calculateCart(cart)
 
   return (
@@ -32,7 +34,10 @@ export default function Header({ search, setSearch }) {
             <ShoppingBag size={21} />
             {itemCount > 0 && <b key={itemCount} className="cart-count">{itemCount}</b>}
           </button>
-          <button className="icon-button" type="button" aria-label="Open profile"><UserRound size={21} /></button>
+          <Link className={`account-link ${user ? 'account-link--signed-in' : ''}`} to={user ? '/profile' : '/login'} aria-label={user ? `Open ${user.name}'s profile` : 'Sign in or create an account'}>
+            <span className="account-avatar">{user ? user.name.slice(0, 1).toUpperCase() : <UserRound size={19} />}</span>
+            <span className="account-label">{user ? user.name.split(' ')[0] : 'Sign in'}</span>
+          </Link>
         </div>
       </div>
     </header>
