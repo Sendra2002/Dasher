@@ -6,11 +6,14 @@ import './styles/components.css'
 import './styles/responsive.css'
 import App from './App.jsx'
 import { CartProvider } from './context/CartContext'
+import { AuthProvider } from './context/AuthContext'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <CartProvider>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </CartProvider>
   </StrictMode>,
 )

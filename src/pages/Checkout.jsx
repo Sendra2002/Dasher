@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { ArrowLeft, Clock3, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Clock3, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../hooks/useCart'
 import { calculateCart } from '../utils/cartUtils'
 import { formatCurrency } from '../utils/formatCurrency'
+import { useAuth } from '../hooks/useAuth'
 
 export default function Checkout() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { cart } = useCart()
   const totals = calculateCart(cart)
-  const [form, setForm] = useState({ name: '', mobile: '', address: '' })
+  const [form, setForm] = useState({ name: user?.name ?? null, mobile: user?.phone ?? null, address: '' })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
@@ -18,8 +20,10 @@ export default function Checkout() {
   const submit = (event) => {
     event.preventDefault()
     const nextErrors = {}
-    if (form.name.trim().length < 2) nextErrors.name = 'Enter your full name'
-    if (!/^[6-9]\d{9}$/.test(form.mobile)) nextErrors.mobile = 'Enter a valid 10-digit mobile number'
+    const name = form.name ?? user?.name ?? ''
+    const mobile = form.mobile ?? user?.phone ?? ''
+    if (name.trim().length < 2) nextErrors.name = 'Enter your full name'
+    if (!/^[6-9]\d{9}$/.test(mobile)) nextErrors.mobile = 'Enter a valid 10-digit mobile number'
     if (form.address.trim().length < 8) nextErrors.address = 'Enter a complete delivery address'
     if (!cart.length) nextErrors.cart = 'Your basket is empty'
     setErrors(nextErrors)
@@ -29,9 +33,9 @@ export default function Checkout() {
     window.setTimeout(() => {
       const order = {
         id: `DH${Date.now().toString().slice(-7)}`,
-        customer: form.name.trim(),
+        customer: name.trim(),
         address: form.address.trim(),
-        mobile: form.mobile,
+        mobile,
         items: cart.map((item) => ({ ...item })),
         total: totals.total,
         placedAt: new Date().toISOString(),
@@ -50,9 +54,9 @@ export default function Checkout() {
           <form className="checkout-form" onSubmit={submit} noValidate>
             <section>
               <div className="form-section-heading"><span>1</span><div><h2>Delivery details</h2><p>Where should your order arrive?</p></div></div>
-              <label>Customer name<input name="name" value={form.name} onChange={update} placeholder="Enter full name" /></label>
+              <label>Customer name<input name="name" value={form.name ?? user?.name ?? ''} onChange={update} placeholder="Enter full name" /></label>
               {errors.name && <small className="field-error">{errors.name}</small>}
-              <label>Mobile number<div className="phone-field"><b>+91</b><input name="mobile" value={form.mobile} onChange={update} inputMode="numeric" maxLength="10" placeholder="98765 43210" /></div></label>
+              <label>Mobile number<div className="phone-field"><b>+91</b><input name="mobile" value={form.mobile ?? user?.phone ?? ''} onChange={update} inputMode="numeric" maxLength="10" placeholder="98765 43210" /></div></label>
               {errors.mobile && <small className="field-error">{errors.mobile}</small>}
               <label>Delivery address<textarea name="address" value={form.address} onChange={update} placeholder="House / flat, street, area and landmark" rows="3"></textarea></label>
               {errors.address && <small className="field-error">{errors.address}</small>}
