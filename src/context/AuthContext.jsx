@@ -1,19 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './authContextValue'
-
-async function request(path, options = {}) {
-  const response = await fetch(path, {
-    credentials: 'same-origin',
-    ...options,
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...options.headers,
-    },
-  })
-  const result = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(result.error || 'The request could not be completed.')
-  return result
-}
+import { apiRequest } from '../services/apiClient'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -21,7 +8,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true
-    request('/api/auth/me')
+    apiRequest('/api/auth/me')
       .then((result) => {
         if (active) setUser(result.user)
       })
@@ -37,7 +24,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const register = useCallback(async (details) => {
-    const result = await request('/api/auth/register', {
+    const result = await apiRequest('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(details),
     })
@@ -46,7 +33,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = useCallback(async (credentials) => {
-    const result = await request('/api/auth/login', {
+    const result = await apiRequest('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
     })
@@ -55,7 +42,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const updateProfile = useCallback(async (details) => {
-    const result = await request('/api/auth/profile', {
+    const result = await apiRequest('/api/auth/profile', {
       method: 'PATCH',
       body: JSON.stringify(details),
     })
@@ -64,7 +51,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
-    await request('/api/auth/logout', { method: 'POST' })
+    await apiRequest('/api/auth/logout', { method: 'POST' })
     setUser(null)
   }, [])
 

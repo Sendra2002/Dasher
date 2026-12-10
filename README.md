@@ -1,6 +1,6 @@
 # DASHORA
 
-DASHORA is a quick-commerce web application with the tagline **“Freshness Meets Speed.”** Browse Indian grocery essentials, search products, manage a persistent cart, and complete a simulated checkout. The `userauth` branch adds server-backed customer registration, sign-in, and profile management.
+DASHORA is a quick-commerce web application with the tagline **“Freshness Meets Speed.”** Browse Indian grocery essentials, search products, manage a persistent cart, and complete a simulated checkout. The `backend` branch adds database-backed product, inventory, and demo order APIs with an administrator dashboard.
 
 ## Technology stack
 
@@ -21,6 +21,11 @@ DASHORA is a quick-commerce web application with the tagline **“Freshness Meet
 - Passwords hashed with bcrypt; session tokens are random, HttpOnly cookies
 - SQLite-backed account and session storage
 - Authentication endpoints rate-limited to reduce brute-force attempts
+- Product catalogue REST API with search, category filters, pagination, and CRUD
+- Inventory REST API with admin-only stock controls
+- Persistent demo orders with server-validated prices and atomic stock decrements
+- Admin dashboard for product catalogue, inventory levels, and order status management
+- Order cancellation restores stock; invalid order-status transitions are rejected
 
 ## Project structure
 
@@ -51,6 +56,16 @@ npm run dev
 
 The development command starts the API on `http://127.0.0.1:3001` and the Vite website on `http://localhost:5173`. Vite proxies `/api` requests to the local API. The SQLite database is created at `data/dashora.sqlite` and is ignored by Git.
 
+### Set up the first administrator
+
+Set `ADMIN_EMAIL` to the email address that should have admin privileges, then start the app and create an account with that exact email:
+
+```bash
+ADMIN_EMAIL=owner@example.com npm run dev
+```
+
+Admin registration is assigned the `admin` role; the rest of the accounts remain customers. If the matching account already exists, it is promoted on API startup. Sign in and open `/admin` (also linked from the profile page). Keep `ADMIN_EMAIL` private to the server environment.
+
 For a production-style local run:
 
 ```bash
@@ -72,13 +87,23 @@ npm run build
 
 - Product catalog and delivery location use local demo data.
 - Orders, payment, and delivery are simulated.
+- Admin tools are available only to accounts assigned the `admin` role.
+- Inventory is seeded with 30 units per demo product on a new database.
 - Authentication is local to this app's SQLite database; there is no password reset or email verification workflow.
 - Email changes and account deletion are not part of this version.
 
+## REST API overview
+
+- `GET /api/categories`
+- `GET /api/products?search=&category=&page=&limit=`
+- `GET /api/products/:id`
+- `POST /api/products`, `PATCH /api/products/:id`, `DELETE /api/products/:id` (administrator)
+- `GET /api/inventory` and `PATCH /api/inventory/:productId` (administrator)
+- `POST /api/orders` (demo checkout; prices and stock are validated by the server)
+- `GET /api/admin/orders` and `PATCH /api/admin/orders/:orderId/status` (administrator)
+
 ## Future roadmap
 
-- `feature/backend-api` for catalog, inventory, and order APIs
-- `feature/admin-dashboard` for product and order operations
 - `feature/order-tracking` for delivery status
 - `feature/payment-integration` for real payments
 - `feature/recommendation-system` for personalized picks

@@ -14,6 +14,7 @@ export function publicUser(row) {
     name: row.name,
     email: row.email,
     phone: row.phone,
+    role: row.role || 'customer',
     createdAt: row.created_at,
   }
 }

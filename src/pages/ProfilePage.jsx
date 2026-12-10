@@ -55,7 +55,8 @@ export default function ProfilePage() {
             <div className="profile-avatar">{user.name.slice(0, 1).toUpperCase()}</div>
             <h2>{user.name}</h2><p>{user.email}</p>
             <span className="member-since"><CalendarDays size={15} /> Member since {formatMemberDate(user.createdAt)}</span>
-            <div className="profile-badge"><BadgeCheck size={17} /> Dashora customer</div>
+            <div className="profile-badge"><BadgeCheck size={17} /> {user.role === 'admin' ? 'Dashora administrator' : 'Dashora customer'}</div>
+            {user.role === 'admin' && <Link className="admin-profile-link" to="/admin">Open admin dashboard</Link>}
             <button type="button" className="signout-button" onClick={signOut} disabled={signingOut}><LogOut size={17} /> {signingOut ? 'Signing out...' : 'Sign out'}</button>
           </aside>
           <section className="profile-details">

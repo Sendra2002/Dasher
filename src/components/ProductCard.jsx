@@ -29,7 +29,9 @@ export default function ProductCard({ product }) {
             {product.originalPrice && <del>{formatCurrency(product.originalPrice)}</del>}
           </div>
           {!cartItem ? (
-            <button className="add-button" type="button" onClick={() => addItem(product)}>ADD <Plus size={14} /></button>
+            <button className="add-button" type="button" onClick={() => addItem(product)} disabled={product.stock === 0}>
+              {product.stock === 0 ? 'SOLD OUT' : <>ADD <Plus size={14} /></>}
+            </button>
           ) : (
             <div className="quantity-control" aria-label={`Quantity for ${product.name}`}>
               <button type="button" onClick={() => decreaseItem(product.id)} aria-label="Decrease quantity"><Minus size={13} /></button>

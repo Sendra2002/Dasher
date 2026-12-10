@@ -5,6 +5,7 @@ import { useCart } from '../hooks/useCart'
 import { calculateCart } from '../utils/cartUtils'
 import { formatCurrency } from '../utils/formatCurrency'
 import { useAuth } from '../hooks/useAuth'
+import { apiRequest } from '../services/apiClient'
 
 export default function Checkout() {
   const navigate = useNavigate()
@@ -17,7 +18,7 @@ export default function Checkout() {
 
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value })
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
     const nextErrors = {}
     const name = form.name ?? user?.name ?? ''
@@ -30,19 +31,23 @@ export default function Checkout() {
     if (Object.keys(nextErrors).length) return
 
     setSubmitting(true)
-    window.setTimeout(() => {
-      const order = {
-        id: `DH${Date.now().toString().slice(-7)}`,
-        customer: name.trim(),
-        address: form.address.trim(),
-        mobile,
-        items: cart.map((item) => ({ ...item })),
-        total: totals.total,
-        placedAt: new Date().toISOString(),
-      }
+    try {
+      const { order } = await apiRequest('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          customerName: name.trim(),
+          address: form.address.trim(),
+          mobile,
+          items: cart.map((item) => ({ productId: item.id, quantity: item.quantity })),
+        }),
+      })
       sessionStorage.setItem('dashora-last-order', JSON.stringify(order))
       navigate('/order-confirmation')
-    }, 900)
+    } catch (requestError) {
+      setErrors((current) => ({ ...current, order: requestError.message }))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -63,6 +68,7 @@ export default function Checkout() {
             </section>
             <div className="demo-note"><ShieldCheck size={18} /><span><strong>Demo checkout</strong><br />No payment or real delivery will be initiated.</span></div>
             {errors.cart && <small className="field-error">{errors.cart}</small>}
+            {errors.order && <small className="field-error" role="alert">{errors.order}</small>}
             <button className="place-order-button" type="submit" disabled={submitting}>
               {submitting ? 'Placing your order...' : `Place demo order · ${formatCurrency(totals.total)}`}
             </button>
